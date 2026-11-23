@@ -78,7 +78,6 @@
             <ul class="collapse sidebar-submenu {{ request()->routeIs('penilaian.*', 'pendukung-kecamatan.*') ? 'show' : '' }}"
                 id="menuPenilaian">
 
-                {{-- Penilaian Destinasi C1-C3 --}}
                 <li>
                     <a href="{{ route('penilaian.index') }}"
                        class="{{ request()->routeIs('penilaian.*') ? 'active' : '' }}">
@@ -87,7 +86,6 @@
                     </a>
                 </li>
 
-                {{-- Data Pendukung Kecamatan C4-C5 --}}
                 <li>
                     <a href="{{ route('pendukung-kecamatan.index') }}"
                        class="{{ request()->routeIs('pendukung-kecamatan.*') ? 'active' : '' }}">
@@ -109,7 +107,7 @@
         {{-- Manajemen Sesi --}}
         <li>
             <a href="{{ route('sesi-perhitungan.index') }}"
-            class="{{ request()->routeIs('sesi-perhitungan.*') ? 'active' : '' }}">
+               class="{{ request()->routeIs('sesi-perhitungan.index', 'sesi-perhitungan.create', 'sesi-perhitungan.store', 'sesi-perhitungan.show') ? 'active' : '' }}">
                 <i class="bi bi-folder2-open"></i>
                 <span>Manajemen Sesi</span>
             </a>
@@ -117,7 +115,8 @@
 
         {{-- Perhitungan AHP --}}
         <li>
-            <a href="#">
+            <a href="{{ route('perhitungan-ahp.index') }}"
+            class="{{ request()->routeIs('perhitungan-ahp.*', 'sesi-perhitungan.ahp*') ? 'active' : '' }}">
                 <i class="bi bi-calculator"></i>
                 <span>Perhitungan AHP</span>
             </a>
@@ -125,7 +124,8 @@
 
         {{-- Perhitungan TOPSIS --}}
         <li>
-            <a href="#">
+            <a href="{{ route('perhitungan-topsis.index') }}"
+            class="{{ request()->routeIs('perhitungan-topsis.*', 'sesi-perhitungan.topsis*') ? 'active' : '' }}">
                 <i class="bi bi-bar-chart-line"></i>
                 <span>Perhitungan TOPSIS</span>
             </a>

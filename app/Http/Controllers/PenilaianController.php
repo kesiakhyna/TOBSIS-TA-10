@@ -83,8 +83,13 @@ class PenilaianController extends Controller
             ->with('success', 'Data penilaian destinasi berhasil disimpan.');
     }
 
-    public function edit(Destinasi $destinasi)
+
+    public function edit(Destinasi $penilaian)
     {
+        // Nama parameter $penilaian harus sama dengan
+        // parameter {penilaian} pada route.
+        $destinasi = $penilaian;
+
         $destinasi->load([
             'kecamatan',
             'data',
@@ -94,8 +99,10 @@ class PenilaianController extends Controller
         return view('penilaian.edit', compact('destinasi'));
     }
 
-    public function update(Request $request, Destinasi $destinasi)
+    public function update(Request $request, Destinasi $penilaian)
     {
+        $destinasi = $penilaian;
+
         $validated = $this->validatePenilaian($request, $destinasi);
 
         $kriteriaC3 = Kriteria::where('kode', 'C3')
@@ -133,6 +140,7 @@ class PenilaianController extends Controller
             ->route('penilaian.index')
             ->with('success', 'Data penilaian destinasi berhasil diperbarui.');
     }
+
 
     private function validatePenilaian(
         Request $request,
