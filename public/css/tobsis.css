@@ -1,0 +1,505 @@
+
+/* =========================================
+   TOBSIS-TA-10 | LAKE TOBA NEON THEME
+========================================= */
+
+:root {
+    --primary: #07558A;
+    --primary-dark: #082B55;
+    --ocean-blue: #087EAD;
+    --lake-cyan: #12A9C5;
+    --turquoise: #48C6D9;
+    --soft-aqua: #91DCE8;
+
+    --background: #F4F8FA;
+    --surface: #FFFFFF;
+    --text-primary: #17344D;
+    --text-secondary: #718096;
+    --border: #DCEBF0;
+
+    --sidebar-width: 260px;
+    --neon: #00DFFF;
+}
+
+/* GLOBAL */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    color: var(--text-primary);
+    background: var(--background);
+}
+
+button,
+input,
+select,
+textarea,
+.btn {
+    font-family: 'Poppins', sans-serif;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    width: var(--sidebar-width);
+    height: 100vh;
+    padding: 24px 16px;
+    overflow-y: auto;
+    color: #fff;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(4, 28, 65, 0.94),
+            rgba(5, 49, 91, 0.88),
+            rgba(3, 30, 67, 0.90)
+        ),
+        url('/images/dantob_wisata.jpg') center / cover;
+
+    border-right: 1px solid rgba(0, 223, 255, 0.5);
+    box-shadow: 3px 0 20px rgba(0, 174, 255, 0.12);
+}
+
+/* Neon sidebar edge */
+
+.sidebar::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 2px;
+    height: 100%;
+    background: linear-gradient(
+        180deg,
+        transparent,
+        var(--neon),
+        #168BFF,
+        transparent
+    );
+    box-shadow: 0 0 10px var(--neon);
+    pointer-events: none;
+}
+
+/* LOGO */
+
+.sidebar-brand {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 10px 25px;
+    margin-bottom: 12px;
+}
+
+.sidebar-brand::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(0, 223, 255, 0.28),
+        transparent 70%
+    );
+    filter: blur(12px);
+    animation: logo-glow 3s ease-in-out infinite alternate;
+}
+
+.sidebar-logo {
+    width: 175px;
+    height: 175px;
+    object-fit: contain;
+    filter:
+        drop-shadow(0 0 6px rgba(0, 223, 255, 0.8))
+        drop-shadow(0 0 15px rgba(0, 145, 255, 0.4));
+    transition: 0.3s ease;
+}
+
+.sidebar-logo:hover {
+    transform: scale(1.04);
+    filter:
+        drop-shadow(0 0 9px var(--neon))
+        drop-shadow(0 0 20px #008CFF);
+}
+
+/* MENU */
+
+.sidebar-heading {
+    color: var(--soft-aqua);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    margin: 20px 10px 10px;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-menu li {
+    margin-bottom: 5px;
+}
+
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    color: #E5F4FF;
+    font-size: 13px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    transition: 0.25s ease;
+}
+
+.sidebar-menu a i {
+    width: 20px;
+    font-size: 17px;
+}
+
+.sidebar-menu a:hover {
+    color: #fff;
+    background: rgba(0, 174, 255, 0.16);
+    border-color: rgba(0, 223, 255, 0.3);
+    box-shadow: 0 0 12px rgba(0, 195, 255, 0.15);
+}
+
+.sidebar-menu a.active {
+    color: #fff;
+    background: linear-gradient(100deg, #087BFF, #0755D9);
+    border-color: rgba(0, 223, 255, 0.65);
+    box-shadow: 0 0 15px rgba(0, 145, 255, 0.35);
+}
+
+.sidebar-menu a.active i {
+    filter: drop-shadow(0 0 5px #B7F6FF);
+}
+
+/* =========================================
+   MAIN CONTENT & NAVBAR
+========================================= */
+
+.main-content {
+    min-height: 100vh;
+    margin-left: var(--sidebar-width);
+}
+
+.top-navbar {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.page-content {
+    padding: 30px;
+}
+
+/* GENERAL COMPONENTS */
+
+.page-title {
+    color: var(--text-primary);
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.page-subtitle {
+    margin-top: 5px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.custom-card {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.btn-tobsis {
+    padding: 10px 18px;
+    color: #fff;
+    background: var(--primary);
+    border: none;
+    border-radius: 8px;
+}
+
+.btn-tobsis:hover {
+    color: #fff;
+    background: var(--ocean-blue);
+}
+
+/* =========================================
+   DASHBOARD BANNER
+========================================= */
+
+.dashboard-banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 210px;
+    padding: 30px;
+    overflow: hidden;
+    border-radius: 16px;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(8, 43, 85, 0.75),
+            rgba(8, 43, 85, 0.08)
+        ),
+        url('/images/dantob3.jpg') center 48% / cover;
+
+    box-shadow: 0 6px 20px rgba(0, 117, 255, 0.12);
+}
+
+.banner-content {
+    position: relative;
+    padding-left: 20px;
+    color: #fff;
+    border-left: 5px solid var(--neon);
+}
+
+.banner-content h1 {
+    margin-bottom: 5px;
+    font-size: clamp(25px, 3vw, 48px);
+    font-weight: 700;
+}
+
+.banner-content p {
+    margin: 0;
+    font-size: clamp(14px, 1.5vw, 23px);
+    font-weight: 500;
+}
+
+/* =========================================
+   STATISTICS CARDS
+========================================= */
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 112px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #D5E2FF;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(8, 43, 85, 0.04);
+    transition: 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(0, 174, 255, 0.45);
+    box-shadow: 0 7px 20px rgba(0, 117, 255, 0.12);
+}
+
+.stat-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 15px;
+    font-size: 32px;
+}
+
+.stat-icon.blue {
+    color: #168FE5;
+    background: #DCEEFF;
+}
+
+.stat-icon.green {
+    color: #10B981;
+    background: #DDF6EE;
+}
+
+.stat-icon.purple {
+    color: #9747FF;
+    background: #F0E5FF;
+}
+
+.stat-card h3 {
+    margin: 0 0 3px;
+    color: #1026B8;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.stat-card p {
+    margin: 0;
+    color: #4569AD;
+    font-size: 14px;
+}
+
+/* =========================================
+   DASHBOARD CONTENT
+========================================= */
+
+.dashboard-card {
+    height: 100%;
+    min-height: 390px;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #D5E2FF;
+    border-radius: 17px;
+    box-shadow: 0 4px 16px rgba(0, 75, 180, 0.05);
+    transition: 0.3s ease;
+}
+
+.dashboard-card:hover {
+    border-color: rgba(0, 174, 255, 0.4);
+    box-shadow: 0 7px 20px rgba(0, 117, 255, 0.1);
+}
+
+.dashboard-card h5 {
+    margin-bottom: 25px;
+    color: #1026B8;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+/* CHART PLACEHOLDER */
+
+.chart-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 285px;
+    padding: 20px;
+    color: #8496B5;
+    text-align: center;
+    border: 1px solid #E1EAFB;
+    border-radius: 13px;
+}
+
+.chart-placeholder i {
+    margin-bottom: 12px;
+    font-size: 42px;
+}
+
+.chart-placeholder p {
+    max-width: 280px;
+    font-size: 13px;
+}
+
+/* PRIORITY TABLE */
+
+.priority-table thead th {
+    padding: 14px;
+    color: var(--text-primary);
+    background: #EDF2FA;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.priority-table td {
+    padding: 18px 12px;
+}
+
+.empty-data {
+    padding: 45px 10px !important;
+    color: #8496B5 !important;
+    text-align: center;
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes logo-glow {
+    from {
+        opacity: 0.6;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .page-content {
+        padding: 18px;
+    }
+
+    .top-navbar {
+        padding: 0 18px;
+    }
+
+    .sidebar-logo {
+        width: 125px;
+        height: 125px;
+    }
+
+    .dashboard-banner {
+        min-height: 170px;
+        padding: 20px;
+    }
+
+    .stat-card {
+        gap: 14px;
+        padding: 14px;
+    }
+
+    .stat-icon {
+        width: 58px;
+        height: 58px;
+        font-size: 25px;
+    }
+
+    .dashboard-card {
+        min-height: 320px;
+        padding: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
