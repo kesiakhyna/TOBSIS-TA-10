@@ -15,10 +15,18 @@
             </p>
         </div>
 
+        @admin
+        <div class="d-flex gap-2">
+        <a href="{{ route('admin.impor.index') }}" class="btn btn-outline-primary">
+            <i class="bi bi-file-earmark-arrow-up me-1"></i>
+            Impor dari Excel
+        </a>
         <a href="{{ route('destinasi.create') }}" class="btn btn-primary">
             <i class="bi bi-plus-lg me-1"></i>
             Tambah Destinasi
         </a>
+        </div>
+        @endadmin
     </div>
 
     {{-- Notifikasi --}}
@@ -65,6 +73,23 @@
                 Informasi destinasi wisata berdasarkan kecamatan.
             </p>
         </div>
+
+                {{-- FITUR SEARCH --}}
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <form action="{{ route('destinasi.index') }}" method="GET" class="d-flex gap-2">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="search" class="form-control border-start-0" placeholder="Cari destinasi, desa, atau kecamatan..." value="{{ request('search') }}">
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary">Cari</button>
+                    @if(request('search'))
+                        <a href="{{ route('destinasi.index') }}" class="btn btn-light border" title="Reset Pencarian"><i class="bi bi-x-lg"></i></a>
+                    @endif
+                </form>
+            </div>
+        </div>
+        {{-- BATAS SEARCH --}}
 
         <div class="table-responsive">
             <table class="table align-middle priority-table">
@@ -124,6 +149,7 @@
                             </td>
 
                             <td class="text-center">
+                                @admin
                                 <a href="{{ route('destinasi.edit', $destinasi->id) }}"
                                    class="btn btn-sm btn-outline-primary"
                                    title="Edit">
@@ -143,6 +169,9 @@
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </form>
+                                @else
+                                    <span class="text-muted small">Dikelola tim</span>
+                                @endadmin
                             </td>
                         </tr>
                     @empty

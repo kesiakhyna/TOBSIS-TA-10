@@ -1,4 +1,3 @@
-
 @if($errors->any())
     <div class="alert alert-danger">
         <strong>Periksa kembali input berikut:</strong>
@@ -10,7 +9,7 @@
     </div>
 @endif
 
-<div class="dashboard-card mb-3">
+<div class="dashboard-card mb-3" style="height: fit-content; min-height: auto;">
     <h5 class="fw-bold mb-1">Informasi Kecamatan</h5>
     <p class="text-muted small mb-3">
         Pilih kecamatan yang akan diberikan data pendukung.
@@ -47,7 +46,7 @@
     </div>
 </div>
 
-<div class="dashboard-card mb-3">
+<div class="dashboard-card mb-3" style="height: fit-content; min-height: auto;">
     <h5 class="fw-bold mb-1">C4 — Dukungan Akomodasi</h5>
     <p class="text-muted small mb-3">
         Jumlah kamar hotel dan penginapan pada wilayah kecamatan.
@@ -67,7 +66,7 @@
     @enderror
 </div>
 
-<div class="dashboard-card mb-3">
+<div class="dashboard-card mb-3" style="height: fit-content; min-height: auto;">
     <h5 class="fw-bold mb-1">C5 — Sarana Ekonomi Pendukung</h5>
     <p class="text-muted small mb-3">
         Jumlah rumah makan dan restoran pada wilayah kecamatan.
@@ -89,7 +88,7 @@
     @enderror
 </div>
 
-<div class="dashboard-card mb-4">
+<div class="dashboard-card mb-4" style="height: fit-content; min-height: auto;">
     <h5 class="fw-bold mb-1">Informasi Sumber Data</h5>
     <p class="text-muted small mb-3">
         Tahun dan sumber data C4 dan C5.

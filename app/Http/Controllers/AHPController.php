@@ -13,6 +13,8 @@ class AHPController extends Controller
     public function index(SesiPerhitungan $sesi_perhitungan)
     {
         $sesi = $sesi_perhitungan;
+        $this->pastikanAksesSesi($sesi);
+        $bolehUbah = $sesi->bolehDiubahOleh(auth()->user());
 
         // Ambil kriteria aktif berdasarkan ID agar urutan
         // perbandingan dan penyimpanan selalu konsisten.
@@ -69,13 +71,15 @@ class AHPController extends Controller
             'pairs',
             'perbandingan',
             'hasilBobot',
-            'konsistensi'
+            'konsistensi',
+            'bolehUbah'
         ));
     }
 
     public function store(Request $request, SesiPerhitungan $sesi_perhitungan)
     {
         $sesi = $sesi_perhitungan;
+        $this->pastikanAksesSesi($sesi, true);
 
         $kriterias = Kriteria::where('aktif', true)
             ->orderBy('id')
@@ -259,6 +263,11 @@ class AHPController extends Controller
             }
 
             DB::table('bobot_kriteria')->insert($dataBobot);
+
+            // [BARU - Minggu 14] Bobot berubah, maka hasil TOPSIS lama tidak berlaku lagi.
+            DB::table('hasil_topsis')
+                ->where('sesi_id', $sesi->id)
+                ->delete();
 
             DB::table('konsistensi_ahp')->updateOrInsert(
                 ['sesi_id' => $sesi->id],

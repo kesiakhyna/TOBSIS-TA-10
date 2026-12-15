@@ -91,17 +91,17 @@
                 <div class="row g-3 mt-2">
                     <div class="col-md-4">
                         <small class="text-muted d-block">Lambda Max</small>
-                        <strong>{{ number_format((float) $konsistensi->lambda_max, 6, ',', '.') }}</strong>
+                        <strong>{{ rtrim(rtrim(number_format((float) $konsistensi->lambda_max, 4, '.', ''), '0'), '.') }}</strong>
                     </div>
 
                     <div class="col-md-4">
                         <small class="text-muted d-block">Consistency Index (CI)</small>
-                        <strong>{{ number_format((float) $konsistensi->ci, 6, ',', '.') }}</strong>
+                        <strong>{{ rtrim(rtrim(number_format((float) $konsistensi->ci, 4, '.', ''), '0'), '.') }}</strong>
                     </div>
 
                     <div class="col-md-4">
                         <small class="text-muted d-block">Consistency Ratio (CR)</small>
-                        <strong>{{ number_format((float) $konsistensi->cr, 6, ',', '.') }}</strong>
+                        <strong>{{ rtrim(rtrim(number_format((float) $konsistensi->cr, 4, '.', ''), '0'), '.') }}</strong>
                     </div>
                 </div>
             @else
@@ -147,7 +147,7 @@
                                         </span>
                                     </td>
                                     <td class="text-end">
-                                        {{ $dataBobot ? number_format((float) $dataBobot->bobot, 6, ',', '.') : '-' }}
+                                        {{ $dataBobot ? rtrim(rtrim(number_format((float) $dataBobot->bobot, 4, '.', ''), '0'), '.') : '-' }}
                                     </td>
                                 </tr>
                             @endforeach
@@ -204,7 +204,7 @@
                                         $nilai = $baris->firstWhere('kriteria_id', $kriteria->id);
                                     @endphp
                                     <td class="text-end">
-                                        {{ $nilai ? number_format((float) $nilai->nilai_olah, 6, ',', '.') : '-' }}
+                                        {{ $nilai ? rtrim(rtrim(number_format((float) $nilai->nilai_olah, 4, '.', ''), '0'), '.') : '-' }}
                                     </td>
                                 @endforeach
                             </tr>
@@ -226,15 +226,30 @@
                 </p>
             </div>
 
-            <form action="{{ route('sesi-perhitungan.topsis.store', $sesi->id) }}"
-                  method="POST"
-                  onsubmit="return confirm('Apakah Anda yakin ingin melakukan perhitungan TOPSIS untuk sesi ini?')">
-                @csrf
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-calculator me-1"></i>
-                    Hitung TOPSIS
-                </button>
-            </form>
+            {{-- [BARU - Minggu 14] tombol menyesuaikan hak akses dan langkah berikutnya --}}
+            <div class="d-flex flex-wrap gap-2">
+                @if($hasil->isNotEmpty())
+                    <a href="{{ route('hasil-prioritas.show', $sesi->id) }}" class="btn btn-success">
+                        <i class="bi bi-trophy me-1"></i>Lihat Hasil Prioritas
+                    </a>
+                @endif
+
+                @if($bolehUbah)
+                    <form action="{{ route('sesi-perhitungan.topsis.store', $sesi->id) }}"
+                          method="POST"
+                          onsubmit="return confirm('Apakah Anda yakin ingin melakukan perhitungan TOPSIS untuk sesi ini?')">
+                        @csrf
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-calculator me-1"></i>
+                            Hitung TOPSIS
+                        </button>
+                    </form>
+                @else
+                    <span class="text-muted small align-self-center">
+                        <i class="bi bi-lock me-1"></i>Sesi ini hanya dapat dilihat.
+                    </span>
+                @endif
+            </div>
         </div>
     </div>
 
@@ -275,15 +290,15 @@
                                     <td>{{ $item->destinasi->nama ?? '-' }}</td>
 
                                     <td class="text-end">
-                                        {{ number_format((float) $item->d_plus, 6, ',', '.') }}
+                                        {{ rtrim(rtrim(number_format((float) $item->d_plus, 4, '.', ''), '0'), '.') }}
                                     </td>
 
                                     <td class="text-end">
-                                        {{ number_format((float) $item->d_minus, 6, ',', '.') }}
+                                        {{ rtrim(rtrim(number_format((float) $item->d_minus, 4, '.', ''), '0'), '.') }}
                                     </td>
 
                                     <td class="text-end fw-bold">
-                                        {{ number_format((float) $item->nilai_preferensi, 6, ',', '.') }}
+                                        {{ rtrim(rtrim(number_format((float) $item->nilai_preferensi, 4, '.', ''), '0'), '.') }}
                                     </td>
                                 </tr>
                             @endforeach

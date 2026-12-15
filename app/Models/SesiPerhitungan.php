@@ -37,12 +37,56 @@ class SesiPerhitungan extends Model
 
     public function perbandinganAHP(): HasMany
     {
-        return $this->hasMany(PerbandinganAHP::class, 'sesi_id');
+        return $this->hasMany(PerbandinganAhp::class, 'sesi_id');
     }
 
     public function bobotKriteria(): HasMany
     {
         return $this->hasMany(BobotKriteria::class, 'sesi_id');
+    }
+
+    public function konsistensi(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(KonsistensiAhp::class, 'sesi_id');
+    }
+
+    /**
+     * Admin boleh membuka semua sesi; pelanggan hanya sesi miliknya
+     * atau sesi yang dipublikasikan tim (hanya untuk dilihat).
+     */
+    public function bolehDilihatOleh(?User $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+
+        return $user->isAdmin()
+            || (int) $this->dibuat_oleh === (int) $user->id
+            || $this->dipublikasikan;
+    }
+
+    public function bolehDiubahOleh(?User $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+
+        return $user->isAdmin() || (int) $this->dibuat_oleh === (int) $user->id;
+    }
+
+    /**
+     * Sesi yang terlihat oleh pengguna (dipakai di daftar sesi, dashboard, hasil).
+     */
+    public function scopeTerlihatOleh($query, User $user)
+    {
+        if ($user->isAdmin()) {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($user) {
+            $q->where('dibuat_oleh', $user->id)
+              ->orWhere('dipublikasikan', true);
+        });
     }
 
     public function hasilTopsis(): HasMany

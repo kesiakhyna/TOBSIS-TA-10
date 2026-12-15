@@ -17,7 +17,12 @@ class SesiPerhitunganController extends Controller
      */
     public function index()
     {
+        // [BARU - Minggu 14] Pelanggan hanya melihat sesi miliknya
+        // dan sesi yang dipublikasikan tim; admin melihat semua.
         $sesi = SesiPerhitungan::withCount('matriks')
+            ->with(['pembuat', 'konsistensi'])
+            ->withCount('hasilTopsis')
+            ->terlihatOleh(auth()->user())
             ->orderByDesc('created_at')
             ->paginate(10);
 
@@ -109,7 +114,7 @@ class SesiPerhitunganController extends Controller
             $nilaiC3 = $destinasi->nilaiKriteria
                 ->firstWhere('kriteria_id', $kriteriaList['C3']->id);
 
-            if (!$nilaiC3 || (float) $nilaiC3->nilai_mentah <= 0) {
+            if (!$nilaiC3 || (float) $nilaiC3->nilai_mentah < 0) {
                 $masalah[] = "{$destinasi->nama}: jarak tempuh C3 belum diisi atau tidak valid.";
             }
 
@@ -249,11 +254,37 @@ class SesiPerhitunganController extends Controller
     }
 
     /**
+     * [BARU - Minggu 14] Pintasan menu Perhitungan AHP / TOPSIS:
+     * buka sesi terakhir milik pengguna (bukan sesi milik pelanggan lain).
+     */
+    public function bukaTerakhir(string $tujuan)
+    {
+        $user = auth()->user();
+
+        $sesi = SesiPerhitungan::query()
+            ->when(!$user->isAdmin(), fn ($q) => $q->where('dibuat_oleh', $user->id))
+            ->latest('id')
+            ->first();
+
+        if (!$sesi) {
+            return redirect()
+                ->route('sesi-perhitungan.index')
+                ->with('error', 'Buat sesi perhitungan terlebih dahulu.');
+        }
+
+        return redirect()->route(
+            $tujuan === 'topsis' ? 'sesi-perhitungan.topsis' : 'sesi-perhitungan.ahp',
+            $sesi->id
+        );
+    }
+
+    /**
      * Detail sesi dan matriks keputusan.
      */
     public function show(SesiPerhitungan $sesi_perhitungan)
     {
         $sesi = $sesi_perhitungan;
+        $this->pastikanAksesSesi($sesi);
 
         $matriks = SesiMatriks::with([
             'destinasi.kecamatan',

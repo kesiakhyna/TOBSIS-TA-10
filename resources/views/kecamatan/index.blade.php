@@ -14,10 +14,12 @@
             </p>
         </div>
 
+        @admin
         <a href="{{ route('kecamatan.create') }}" class="btn btn-primary">
             <i class="bi bi-plus-lg me-1"></i>
             Tambah Kecamatan
         </a>
+        @endadmin
     </div>
 
     {{-- Notifikasi Sukses --}}
@@ -96,6 +98,7 @@
 
                             <td class="text-center">
 
+                                @admin
                                 {{-- Tombol Edit --}}
                                 <a href="{{ route('kecamatan.edit', $kecamatan->id) }}"
                                    class="btn btn-sm btn-outline-primary"
@@ -119,6 +122,9 @@
                                     </button>
 
                                 </form>
+                                @else
+                                    <span class="text-muted small">Dikelola tim</span>
+                                @endadmin
 
                             </td>
                         </tr>

@@ -206,11 +206,23 @@
                     @endforeach
                 </div>
 
-                <div class="d-flex justify-content-end mt-4">
-                    <button type="submit" class="btn btn-primary px-4">
-                        <i class="bi bi-calculator me-1"></i>
-                        Hitung AHP
-                    </button>
+                <div class="d-flex justify-content-end align-items-center gap-2 mt-4">
+                    {{-- [BARU - Minggu 14] hanya pemilik sesi / admin yang boleh menghitung ulang --}}
+                    @if($bolehUbah)
+                        @if($konsistensi && $konsistensi->konsisten)
+                            <a href="{{ route('sesi-perhitungan.topsis', $sesi->id) }}" class="btn btn-outline-success">
+                                Lanjut ke TOPSIS <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        @endif
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-calculator me-1"></i>
+                            Hitung AHP
+                        </button>
+                    @else
+                        <span class="text-muted small">
+                            <i class="bi bi-lock me-1"></i>Sesi ini milik pengguna lain dan hanya dapat dilihat.
+                        </span>
+                    @endif
                 </div>
 
             </form>

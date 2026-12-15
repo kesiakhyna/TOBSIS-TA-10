@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Penilaian Destinasi')
@@ -14,10 +13,18 @@
             </p>
         </div>
 
+        @admin
+        <div class="d-flex gap-2">
+        <a href="{{ route('admin.impor.index') }}" class="btn btn-outline-primary">
+            <i class="bi bi-file-earmark-arrow-up me-1"></i>
+            Impor dari Excel
+        </a>
         <a href="{{ route('penilaian.create') }}" class="btn btn-primary">
             <i class="bi bi-plus-lg me-1"></i>
             Input Penilaian
         </a>
+        </div>
+        @endadmin
     </div>
 
     @if(session('success'))
@@ -60,6 +67,23 @@
             </p>
         </div>
 
+        {{-- FITUR SEARCH MULAI DI SINI --}}
+        <div class="row mb-3">
+            <div class="col-md-5">
+                <form action="{{ route('penilaian.index') }}" method="GET" class="d-flex gap-2">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="search" class="form-control border-start-0" placeholder="Cari nama destinasi atau kecamatan..." value="{{ request('search') }}">
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary">Cari</button>
+                    @if(request('search'))
+                        <a href="{{ route('penilaian.index') }}" class="btn btn-light border" title="Reset Pencarian"><i class="bi bi-x-lg"></i></a>
+                    @endif
+                </form>
+            </div>
+        </div>
+        {{-- FITUR SEARCH SELESAI --}}
+
         <div class="table-responsive">
             <table class="table align-middle priority-table">
                 <thead>
@@ -67,11 +91,29 @@
                         <th>No.</th>
                         <th>Destinasi</th>
                         <th>Kecamatan</th>
-                        <th class="text-center">C1</th>
-                        <th class="text-center">C2</th>
-                        <th class="text-center">C3</th>
-                        <th class="text-center">C4</th>
-                        <th class="text-center">C5</th>
+                        
+                        {{-- HEADER TABEL DENGAN TOOLTIP --}}
+                        <th class="text-center">
+                            C1 
+                            <i class="bi bi-info-circle-fill text-primary ms-1" style="cursor: pointer;" data-bs-toggle="tooltip" data-bs-placement="top" title="Kualitas Daya Tarik"></i>
+                        </th>
+                        <th class="text-center">
+                            C2 
+                            <i class="bi bi-info-circle-fill text-primary ms-1" style="cursor: pointer;" data-bs-toggle="tooltip" data-bs-placement="top" title="Popularitas (Jumlah Ulasan)"></i>
+                        </th>
+                        <th class="text-center">
+                            C3 
+                            <i class="bi bi-info-circle-fill text-primary ms-1" style="cursor: pointer;" data-bs-toggle="tooltip" data-bs-placement="top" title="Aksesibilitas (Jarak Tempuh)"></i>
+                        </th>
+                        <th class="text-center">
+                            C4 
+                            <i class="bi bi-info-circle-fill text-primary ms-1" style="cursor: pointer;" data-bs-toggle="tooltip" data-bs-placement="top" title="Dukungan Akomodasi (Jumlah Kamar)"></i>
+                        </th>
+                        <th class="text-center">
+                            C5 
+                            <i class="bi bi-info-circle-fill text-primary ms-1" style="cursor: pointer;" data-bs-toggle="tooltip" data-bs-placement="top" title="Sarana Ekonomi (Rumah Makan)"></i>
+                        </th>
+
                         <th>Status Data</th>
                         <th class="text-center">Aksi</th>
                     </tr>
@@ -105,65 +147,36 @@
 
                         <tr>
                             <td>{{ $destinasis->firstItem() + $index }}</td>
-
-                            <td class="fw-semibold">
-                                {{ $destinasi->nama }}
-                            </td>
-
-                            <td>
-                                {{ $destinasi->kecamatan->nama ?? '-' }}
-                            </td>
-
-                            <td class="text-center">
-                                {{ $destinasi->data->rating ?? '-' }}
-                            </td>
-
-                            <td class="text-center">
-                                {{ $destinasi->data->jumlah_ulasan ?? '-' }}
-                            </td>
-
-                            <td class="text-center">
-                                {{ $c3->nilai_mentah ?? '-' }}
-                            </td>
-
-                            <td class="text-center">
-                                {{ $pendukung->jumlah_kamar ?? '-' }}
-                            </td>
-
-                            <td class="text-center">
-                                {{ $pendukung->jumlah_rumah_makan ?? '-' }}
-                            </td>
-
+                            <td class="fw-semibold">{{ $destinasi->nama }}</td>
+                            <td>{{ $destinasi->kecamatan->nama ?? '-' }}</td>
+                            <td class="text-center">{{ $destinasi->data->rating ?? '-' }}</td>
+                            <td class="text-center">{{ $destinasi->data->jumlah_ulasan ?? '-' }}</td>
+                            <td class="text-center">{{ $c3->nilai_mentah ?? '-' }}</td>
+                            <td class="text-center">{{ $pendukung->jumlah_kamar ?? '-' }}</td>
+                            <td class="text-center">{{ $pendukung->jumlah_rumah_makan ?? '-' }}</td>
                             <td>
                                 @if($lengkap)
-                                    <span class="badge bg-success-subtle text-success">
-                                        Lengkap
-                                    </span>
+                                    <span class="badge bg-success-subtle text-success">Lengkap</span>
                                 @else
-                                    <span class="badge bg-warning-subtle text-warning-emphasis">
-                                        Belum lengkap
-                                    </span>
+                                    <span class="badge bg-warning-subtle text-warning-emphasis">Belum lengkap</span>
                                 @endif
                             </td>
-
                             <td class="text-center">
-                                <a href="{{ route('penilaian.edit', $destinasi->id) }}"
-                                   class="btn btn-sm btn-outline-primary"
-                                   title="Input / Edit Penilaian">
+                                @admin
+                                <a href="{{ route('penilaian.edit', $destinasi->id) }}" class="btn btn-sm btn-outline-primary" title="Input / Edit Penilaian">
                                     <i class="bi bi-pencil-square"></i>
                                 </a>
+                                @else
+                                    <span class="text-muted small">Dikelola tim</span>
+                                @endadmin
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="10" class="text-center py-5">
                                 <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
-                                <p class="text-muted mb-0">
-                                    Belum ada destinasi wisata.
-                                </p>
-                                <small class="text-muted">
-                                    Tambahkan destinasi terlebih dahulu.
-                                </small>
+                                <p class="text-muted mb-0">Data tidak ditemukan.</p>
+                                <small class="text-muted">Coba gunakan kata kunci pencarian lain.</small>
                             </td>
                         </tr>
                     @endforelse
@@ -171,14 +184,12 @@
             </table>
         </div>
 
+        {{-- PAGINATION DENGAN MEMPERTAHANKAN SEARCH --}}
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-3">
             <small class="text-muted">
-                Menampilkan {{ $destinasis->firstItem() ?? 0 }}
-                sampai {{ $destinasis->lastItem() ?? 0 }}
-                dari {{ $destinasis->total() }} data.
+                Menampilkan {{ $destinasis->firstItem() ?? 0 }} sampai {{ $destinasis->lastItem() ?? 0 }} dari {{ $destinasis->total() }} data.
             </small>
-
-            {{ $destinasis->links('pagination::bootstrap-5') }}
+            {{ $destinasis->appends(['search' => request('search')])->links('pagination::bootstrap-5') }}
         </div>
     </div>
 </div>

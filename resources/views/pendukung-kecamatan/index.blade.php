@@ -16,6 +16,7 @@
         </div>
 
         {{-- TOMBOL INPUT --}}
+        @admin
         @if($jumlahBelumDiinput > 0)
             <a href="{{ route('pendukung-kecamatan.create') }}"
                class="btn btn-primary">
@@ -28,6 +29,7 @@
                 Seluruh Kecamatan Sudah Diinput
             </button>
         @endif
+        @endadmin
     </div>
 
     {{-- NOTIFIKASI --}}
@@ -174,6 +176,7 @@
                             </td>
 
                             <td class="text-center">
+                                @admin
                                 @if($data)
 
                                     <a href="{{ route('pendukung-kecamatan.edit', $data->id) }}"
@@ -191,6 +194,9 @@
                                     </a>
 
                                 @endif
+                                @else
+                                    <span class="text-muted small">Dikelola tim</span>
+                                @endadmin
                             </td>
                         </tr>
 

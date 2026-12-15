@@ -16,6 +16,8 @@ class TOPSISController extends Controller
     public function index(SesiPerhitungan $sesi_perhitungan)
     {
         $sesi = $sesi_perhitungan;
+        $this->pastikanAksesSesi($sesi);
+        $bolehUbah = $sesi->bolehDiubahOleh(auth()->user());
 
         // Ambil matriks snapshot berdasarkan sesi.
         $matriks = SesiMatriks::with([
@@ -61,7 +63,8 @@ class TOPSISController extends Controller
             'kriterias',
             'bobotKriteria',
             'konsistensi',
-            'hasil'
+            'hasil',
+            'bolehUbah'
         ));
     }
 
@@ -71,6 +74,7 @@ class TOPSISController extends Controller
     public function store(SesiPerhitungan $sesi_perhitungan)
     {
         $sesi = $sesi_perhitungan;
+        $this->pastikanAksesSesi($sesi, true);
 
         // 1. Mengambil snapshot matriks.
         $dataMatriks = SesiMatriks::with([

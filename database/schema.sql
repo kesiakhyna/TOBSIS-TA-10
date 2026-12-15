@@ -1,4 +1,13 @@
-CREATE TABLE users (
+-- =====================================================================
+-- SCHEMA DATABASE TOBSIS (PostgreSQL)
+-- File ini aman dijalankan berulang kali: tabel/data yang sudah ada
+-- tidak dihapus dan tidak diduplikasi, yang belum ada akan dibuat.
+-- =====================================================================
+
+BEGIN;
+
+-- 0. USERS (akun admin & pelanggan)
+CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     nama VARCHAR(100) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
@@ -7,24 +16,38 @@ CREATE TABLE users (
     updated_at TIMESTAMP DEFAULT NOW()
 );
 
-SELECT table_name
-FROM information_schema.tables
-WHERE table_schema = 'public'
-  AND table_type = 'BASE TABLE'
-ORDER BY table_name;
+-- Jika tabel users pernah dibuat oleh migration Laravel (kolom "name"),
+-- kolom itu diganti menjadi "nama".
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns
+               WHERE table_name = 'users' AND column_name = 'name')
+       AND NOT EXISTS (SELECT 1 FROM information_schema.columns
+               WHERE table_name = 'users' AND column_name = 'nama') THEN
+        ALTER TABLE users RENAME COLUMN name TO nama;
+    END IF;
+END $$;
 
-SELECT column_name, data_type, udt_name
-FROM information_schema.columns
-WHERE table_schema = 'public'
-  AND table_name = 'users'
-  AND column_name = 'id';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'pelanggan';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS kode_pelanggan VARCHAR(10);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS no_hp VARCHAR(20);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS instansi VARCHAR(150);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS remember_token VARCHAR(100);
 
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'users_role_check') THEN
+        ALTER TABLE users ADD CONSTRAINT users_role_check
+            CHECK (role IN ('admin', 'pelanggan'));
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'users_kode_pelanggan_unique') THEN
+        ALTER TABLE users ADD CONSTRAINT users_kode_pelanggan_unique UNIQUE (kode_pelanggan);
+    END IF;
+END $$;
 
-
-BEGIN;
 
 -- 1. KRITERIA
-CREATE TABLE kriteria (
+CREATE TABLE IF NOT EXISTS kriteria (
     id SERIAL PRIMARY KEY,
     kode VARCHAR(10) NOT NULL UNIQUE,
     nama VARCHAR(100) NOT NULL,
@@ -65,11 +88,12 @@ VALUES
 ('C5', 'Sarana ekonomi pendukung',
  'Jumlah rumah makan dan restoran',
  'unit', 'benefit', 'none',
- 'Data rumah makan dan restoran', 5);
+ 'Data rumah makan dan restoran', 5)
+ON CONFLICT (kode) DO NOTHING;
 
 
 -- 2. KECAMATAN
-CREATE TABLE kecamatan (
+CREATE TABLE IF NOT EXISTS kecamatan (
     id SERIAL PRIMARY KEY,
     nama VARCHAR(60) NOT NULL UNIQUE
 );
@@ -90,11 +114,12 @@ INSERT INTO kecamatan (nama) VALUES
 ('Siantar Narumonda'),
 ('Nassau'),
 ('Bonatua Lunasi'),
-('Parmaksian');
+('Parmaksian')
+ON CONFLICT (nama) DO NOTHING;
 
 
 -- 3. DESTINASI WISATA (ALTERNATIF)
-CREATE TABLE destinasi (
+CREATE TABLE IF NOT EXISTS destinasi (
     id SERIAL PRIMARY KEY,
     nama VARCHAR(150) NOT NULL,
     desa VARCHAR(100) NOT NULL,
@@ -111,7 +136,7 @@ CREATE TABLE destinasi (
 
 
 -- 4. DATA MENTAH RATING DAN ULASAN
-CREATE TABLE destinasi_data (
+CREATE TABLE IF NOT EXISTS destinasi_data (
     id SERIAL PRIMARY KEY,
     destinasi_id INT NOT NULL UNIQUE
         REFERENCES destinasi(id) ON DELETE CASCADE,
@@ -127,7 +152,7 @@ CREATE TABLE destinasi_data (
 
 
 -- 5. NILAI KRITERIA INDUK (C3-C5)
-CREATE TABLE nilai_kriteria (
+CREATE TABLE IF NOT EXISTS nilai_kriteria (
     id SERIAL PRIMARY KEY,
     destinasi_id INT NOT NULL
         REFERENCES destinasi(id) ON DELETE CASCADE,
@@ -144,7 +169,7 @@ CREATE TABLE nilai_kriteria (
 
 
 -- 6. SESI PERHITUNGAN
-CREATE TABLE sesi_perhitungan (
+CREATE TABLE IF NOT EXISTS sesi_perhitungan (
     id SERIAL PRIMARY KEY,
     nama VARCHAR(100) NOT NULL,
     catatan TEXT,
@@ -167,13 +192,13 @@ CREATE TABLE sesi_perhitungan (
 );
 
 -- Hanya satu sesi boleh dipublikasikan.
-CREATE UNIQUE INDEX uniq_sesi_dipublikasikan
+CREATE UNIQUE INDEX IF NOT EXISTS uniq_sesi_dipublikasikan
 ON sesi_perhitungan (dipublikasikan)
 WHERE dipublikasikan = TRUE;
 
 
 -- 7. SNAPSHOT MATRIKS KEPUTUSAN
-CREATE TABLE sesi_matriks (
+CREATE TABLE IF NOT EXISTS sesi_matriks (
     id SERIAL PRIMARY KEY,
     sesi_id INT NOT NULL
         REFERENCES sesi_perhitungan(id) ON DELETE CASCADE,
@@ -194,7 +219,7 @@ CREATE TABLE sesi_matriks (
 
 
 -- 8. PERBANDINGAN BERPASANGAN AHP
-CREATE TABLE perbandingan_ahp (
+CREATE TABLE IF NOT EXISTS perbandingan_ahp (
     id SERIAL PRIMARY KEY,
     sesi_id INT NOT NULL
         REFERENCES sesi_perhitungan(id) ON DELETE CASCADE,
@@ -209,7 +234,7 @@ CREATE TABLE perbandingan_ahp (
 
 
 -- 9. BOBOT KRITERIA
-CREATE TABLE bobot_kriteria (
+CREATE TABLE IF NOT EXISTS bobot_kriteria (
     id SERIAL PRIMARY KEY,
     sesi_id INT NOT NULL
         REFERENCES sesi_perhitungan(id) ON DELETE CASCADE,
@@ -221,7 +246,7 @@ CREATE TABLE bobot_kriteria (
 
 
 -- 10. KONSISTENSI AHP
-CREATE TABLE konsistensi_ahp (
+CREATE TABLE IF NOT EXISTS konsistensi_ahp (
     id SERIAL PRIMARY KEY,
     sesi_id INT NOT NULL UNIQUE
         REFERENCES sesi_perhitungan(id) ON DELETE CASCADE,
@@ -233,7 +258,7 @@ CREATE TABLE konsistensi_ahp (
 
 
 -- 11. HASIL TOPSIS
-CREATE TABLE hasil_topsis (
+CREATE TABLE IF NOT EXISTS hasil_topsis (
     id SERIAL PRIMARY KEY,
     sesi_id INT NOT NULL
         REFERENCES sesi_perhitungan(id) ON DELETE CASCADE,
@@ -248,22 +273,157 @@ CREATE TABLE hasil_topsis (
 );
 
 
--- 12. INDEKS
-CREATE INDEX idx_destinasi_kecamatan
-ON destinasi(kecamatan_id);
+-- 12. DATA PENDUKUNG KECAMATAN (C4 & C5)
+CREATE TABLE IF NOT EXISTS data_pendukung_kecamatan (
+    id SERIAL PRIMARY KEY,
 
-CREATE INDEX idx_nilai_kriteria_krit
-ON nilai_kriteria(kriteria_id);
+    kecamatan_id INT NOT NULL UNIQUE
+        REFERENCES kecamatan(id) ON DELETE CASCADE,
 
-CREATE INDEX idx_sesi_matriks_sesi
-ON sesi_matriks(sesi_id);
+    jumlah_kamar INT NOT NULL DEFAULT 0
+        CHECK (jumlah_kamar >= 0),
 
-CREATE INDEX idx_hasil_sesi_peringkat
-ON hasil_topsis(sesi_id, peringkat);
+    jumlah_rumah_makan INT NOT NULL DEFAULT 0
+        CHECK (jumlah_rumah_makan >= 0),
+
+    tahun_data SMALLINT,
+    sumber VARCHAR(150),
+
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
 
 
--- 13. VIEW PERINGKAT PUBLIK
-CREATE VIEW v_peringkat_publik AS
+-- 13. PAKET LANGGANAN (harga sesuai iterasi Minggu 13)
+CREATE TABLE IF NOT EXISTS paket (
+    id SERIAL PRIMARY KEY,
+    kode VARCHAR(20) NOT NULL UNIQUE,
+    nama VARCHAR(100) NOT NULL,
+    durasi_bulan SMALLINT NOT NULL CHECK (durasi_bulan > 0),
+    harga INT NOT NULL CHECK (harga >= 0),
+    -- Harga sebelum diskon, untuk menampilkan coretan harga / hemat.
+    harga_normal INT CHECK (harga_normal >= 0),
+    -- TRUE: hanya bisa dibeli pelanggan yang pernah punya transaksi lunas.
+    khusus_perpanjangan BOOLEAN NOT NULL DEFAULT FALSE,
+    keterangan TEXT,
+    aktif BOOLEAN NOT NULL DEFAULT TRUE,
+    urutan SMALLINT NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+INSERT INTO paket (kode, nama, durasi_bulan, harga, harga_normal, khusus_perpanjangan, keterangan, urutan)
+VALUES
+    ('BULANAN', 'Paket TOBSIS 1 Bulan', 1, 50000, NULL, FALSE,
+     'Akses penuh analisis AHP-TOPSIS selama 1 bulan.', 1),
+    ('PERPANJANG', 'Perpanjangan 1 Bulan (Promo 20%)', 1, 40000, 50000, TRUE,
+     'Khusus pelanggan yang sudah pernah berlangganan.', 2),
+    ('TRIBULAN', 'Paket TOBSIS 3 Bulan', 3, 120000, 150000, FALSE,
+     'Akses 3 bulan, hemat Rp30.000 dibanding paket bulanan.', 3)
+ON CONFLICT (kode) DO NOTHING;
+
+
+-- 14. PESANAN / TRANSAKSI
+CREATE TABLE IF NOT EXISTS pesanan (
+    id SERIAL PRIMARY KEY,
+    kode_pesanan VARCHAR(30) NOT NULL UNIQUE,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    paket_id INT NOT NULL REFERENCES paket(id),
+    nominal INT NOT NULL CHECK (nominal >= 0),
+    channel VARCHAR(20) NOT NULL DEFAULT 'website'
+        CHECK (channel IN ('website', 'instagram', 'whatsapp', 'tiktok', 'langsung', 'lainnya')),
+    metode_bayar VARCHAR(30),
+    bukti_bayar VARCHAR(255),
+    status VARCHAR(25) NOT NULL DEFAULT 'menunggu_pembayaran'
+        CHECK (status IN ('menunggu_pembayaran', 'menunggu_verifikasi', 'lunas', 'ditolak', 'dibatalkan')),
+    catatan_pelanggan TEXT,
+    catatan_admin TEXT,
+    tanggal_pesan TIMESTAMP NOT NULL DEFAULT NOW(),
+    dibayar_at TIMESTAMP,
+    diverifikasi_at TIMESTAMP,
+    diverifikasi_oleh INT REFERENCES users(id) ON DELETE SET NULL,
+    mulai_aktif DATE,
+    berakhir DATE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    CHECK (berakhir IS NULL OR mulai_aktif IS NULL OR berakhir > mulai_aktif)
+);
+
+
+-- 15. PENGELUARAN USAHA (dibandingkan dengan RAB proposal)
+CREATE TABLE IF NOT EXISTS pengeluaran (
+    id SERIAL PRIMARY KEY,
+    tanggal DATE NOT NULL,
+    kategori VARCHAR(30) NOT NULL
+        CHECK (kategori IN ('bahan_habis_pakai', 'sewa_jasa', 'transportasi', 'lain_lain')),
+    uraian VARCHAR(150) NOT NULL,
+    nominal INT NOT NULL CHECK (nominal > 0),
+    bukti VARCHAR(255),
+    dicatat_oleh INT REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+
+-- 16. FEEDBACK PELANGGAN (aspek sama dengan form Minggu 12)
+CREATE TABLE IF NOT EXISTS feedback (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    pesanan_id INT REFERENCES pesanan(id) ON DELETE SET NULL,
+    skor_kriteria SMALLINT NOT NULL CHECK (skor_kriteria BETWEEN 1 AND 5),
+    skor_kemudahan SMALLINT NOT NULL CHECK (skor_kemudahan BETWEEN 1 AND 5),
+    skor_harga SMALLINT NOT NULL CHECK (skor_harga BETWEEN 1 AND 5),
+    skor_akses SMALLINT NOT NULL CHECK (skor_akses BETWEEN 1 AND 5),
+    skor_layanan SMALLINT NOT NULL CHECK (skor_layanan BETWEEN 1 AND 5),
+    akan_merekomendasikan BOOLEAN,
+    paling_bernilai TEXT,
+    kendala TEXT,
+    saran TEXT,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    UNIQUE (pesanan_id)
+);
+
+
+-- 17. TABEL BAWAAN LARAVEL (session login & cache)
+CREATE TABLE IF NOT EXISTS sessions (
+    id VARCHAR(255) PRIMARY KEY,
+    user_id BIGINT,
+    ip_address VARCHAR(45),
+    user_agent TEXT,
+    payload TEXT NOT NULL,
+    last_activity INT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS cache (
+    key VARCHAR(255) PRIMARY KEY,
+    value TEXT NOT NULL,
+    expiration INT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS cache_locks (
+    key VARCHAR(255) PRIMARY KEY,
+    owner VARCHAR(255) NOT NULL,
+    expiration INT NOT NULL
+);
+
+
+-- 18. INDEKS
+CREATE INDEX IF NOT EXISTS idx_destinasi_kecamatan ON destinasi(kecamatan_id);
+CREATE INDEX IF NOT EXISTS idx_nilai_kriteria_krit ON nilai_kriteria(kriteria_id);
+CREATE INDEX IF NOT EXISTS idx_sesi_matriks_sesi ON sesi_matriks(sesi_id);
+CREATE INDEX IF NOT EXISTS idx_hasil_sesi_peringkat ON hasil_topsis(sesi_id, peringkat);
+CREATE INDEX IF NOT EXISTS idx_pesanan_user ON pesanan(user_id);
+CREATE INDEX IF NOT EXISTS idx_pesanan_status ON pesanan(status);
+CREATE INDEX IF NOT EXISTS idx_pesanan_tanggal ON pesanan(tanggal_pesan);
+CREATE INDEX IF NOT EXISTS idx_pengeluaran_tanggal ON pengeluaran(tanggal);
+CREATE INDEX IF NOT EXISTS idx_feedback_tanggal ON feedback(created_at);
+CREATE INDEX IF NOT EXISTS sessions_user_id_index ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS sessions_last_activity_index ON sessions(last_activity);
+
+
+-- 19. VIEW PERINGKAT PUBLIK
+CREATE OR REPLACE VIEW v_peringkat_publik AS
 SELECT
     h.peringkat,
     d.id AS destinasi_id,
@@ -287,36 +447,9 @@ JOIN kecamatan k
 COMMIT;
 
 
-BEGIN;
-
-CREATE TABLE IF NOT EXISTS data_pendukung_kecamatan (
-    id SERIAL PRIMARY KEY,
-
-    kecamatan_id INT NOT NULL UNIQUE
-        REFERENCES kecamatan(id) ON DELETE CASCADE,
-
-    jumlah_kamar INT NOT NULL DEFAULT 0
-        CHECK (jumlah_kamar >= 0),
-
-    jumlah_rumah_makan INT NOT NULL DEFAULT 0
-        CHECK (jumlah_rumah_makan >= 0),
-
-    tahun_data SMALLINT,
-    sumber VARCHAR(150),
-
-    created_at TIMESTAMP DEFAULT NOW(),
-    updated_at TIMESTAMP DEFAULT NOW()
-);
-
-COMMIT;
-
-SELECT
-    k.kode,
-    COUNT(*) AS jumlah_data
-FROM nilai_kriteria nk
-JOIN kriteria k ON k.id = nk.kriteria_id
-GROUP BY k.kode
-ORDER BY k.kode;
+-- =====================================================================
+-- PEMERIKSAAN (opsional, hanya menampilkan data)
+-- =====================================================================
 
 -- Daftar tabel
 SELECT table_name
@@ -325,18 +458,12 @@ WHERE table_schema = 'public'
   AND table_type = 'BASE TABLE'
 ORDER BY table_name;
 
--- Jumlah kecamatan
-SELECT COUNT(*) AS total_kecamatan
-FROM kecamatan;
-
 -- Daftar kriteria
 SELECT kode, nama, jenis, satuan, transformasi
 FROM kriteria
 ORDER BY urutan;
 
--- Periksa nilai default ambang ulasan
-SELECT column_name, column_default
-FROM information_schema.columns
-WHERE table_schema = 'public'
-  AND table_name = 'sesi_perhitungan'
-  AND column_name = 'ambang_ulasan';
+-- Daftar paket
+SELECT kode, nama, harga, durasi_bulan
+FROM paket
+ORDER BY urutan;

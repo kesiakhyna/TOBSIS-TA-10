@@ -117,6 +117,13 @@
                                     <small class="text-muted">
                                         {{ $item->catatan ?: 'Tidak ada catatan' }}
                                     </small>
+                                    {{-- [BARU - Minggu 14] pemilik sesi --}}
+                                    <div class="small text-muted">
+                                        <i class="bi bi-person me-1"></i>{{ $item->pembuat?->nama ?? 'Tim TOBSIS' }}
+                                        @if((int) $item->dibuat_oleh !== (int) auth()->id() && !auth()->user()->isAdmin())
+                                            <span class="badge bg-light text-dark border">hanya lihat</span>
+                                        @endif
+                                    </div>
                                 </td>
 
                                 <td>{{ $item->ambang_ulasan }}</td>
@@ -139,12 +146,29 @@
                                     {{ $item->created_at?->format('d/m/Y H:i') }}
                                 </td>
 
-                                <td>
+                                <td class="text-nowrap">
                                     <a href="{{ route('sesi-perhitungan.show', $item->id) }}"
                                        class="btn btn-sm btn-outline-primary"
                                        title="Lihat Detail">
                                         <i class="bi bi-eye"></i>
                                     </a>
+                                    {{-- [BARU - Minggu 14] lanjut langsung ke langkah berikutnya --}}
+                                    @if($item->hasil_topsis_count > 0)
+                                        <a href="{{ route('hasil-prioritas.show', $item->id) }}"
+                                           class="btn btn-sm btn-success" title="Lihat Hasil Prioritas">
+                                            <i class="bi bi-trophy"></i>
+                                        </a>
+                                    @elseif($item->konsistensi)
+                                        <a href="{{ route('sesi-perhitungan.topsis', $item->id) }}"
+                                           class="btn btn-sm btn-outline-success" title="Lanjut ke TOPSIS">
+                                            <i class="bi bi-bar-chart-line"></i>
+                                        </a>
+                                    @else
+                                        <a href="{{ route('sesi-perhitungan.ahp', $item->id) }}"
+                                           class="btn btn-sm btn-outline-secondary" title="Lanjut ke AHP">
+                                            <i class="bi bi-calculator"></i>
+                                        </a>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -163,7 +187,7 @@
             </div>
 
             <div class="mt-3">
-                {{ $sesi->links() }}
+                {{ $sesi->links('pagination::bootstrap-5') }}
             </div>
         </div>
     </div>

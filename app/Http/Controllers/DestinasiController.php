@@ -9,12 +9,28 @@ use Illuminate\Support\Facades\DB;
 
 class DestinasiController extends Controller
 {
-    // Menampilkan daftar destinasi
-    public function index()
+    public function index(Request $request)
     {
-        $destinasis = Destinasi::with('kecamatan')
-            ->orderBy('nama')
-            ->paginate(10);
+        // 1. Siapkan query
+        $query = Destinasi::with('kecamatan');
+
+        // 2. Logika Search (Nama Destinasi, Desa, atau Kecamatan)
+        $search = trim($request->search);
+        
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->whereRaw('LOWER(nama) LIKE ?', ['%' . strtolower($search) . '%'])
+                  ->orWhereRaw('LOWER(desa) LIKE ?', ['%' . strtolower($search) . '%']) // Bisa cari desa juga
+                  ->orWhereHas('kecamatan', function ($kecamatan) use ($search) {
+                      $kecamatan->whereRaw('LOWER(nama) LIKE ?', ['%' . strtolower($search) . '%']);
+                  });
+            });
+        }
+
+        // 3. Eksekusi
+        $destinasis = $query->orderBy('nama')
+            ->paginate(10)
+            ->appends(['search' => $search]);
 
         return view('destinasi.index', compact('destinasis'));
     }

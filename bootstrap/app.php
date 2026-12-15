@@ -11,7 +11,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // [BARU - Minggu 14] Alias middleware TOBSIS.
+        $middleware->alias([
+            'admin' => \App\Http\Middleware\PastikanAdmin::class,
+            'langganan' => \App\Http\Middleware\PastikanLanggananAktif::class,
+        ]);
+
+        // Pengguna yang belum login diarahkan ke halaman login,
+        // yang sudah login diarahkan ke dashboard saat membuka /login.
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
