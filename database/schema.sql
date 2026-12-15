@@ -1,9 +1,3 @@
--- =====================================================================
--- SCHEMA DATABASE TOBSIS (PostgreSQL)
--- File ini aman dijalankan berulang kali: tabel/data yang sudah ada
--- tidak dihapus dan tidak diduplikasi, yang belum ada akan dibuat.
--- =====================================================================
-
 BEGIN;
 
 -- 0. USERS (akun admin & pelanggan)
@@ -16,8 +10,6 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TIMESTAMP DEFAULT NOW()
 );
 
--- Jika tabel users pernah dibuat oleh migration Laravel (kolom "name"),
--- kolom itu diganti menjadi "nama".
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM information_schema.columns
@@ -36,10 +28,10 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS remember_token VARCHAR(100);
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'users_role_check') THEN
-        ALTER TABLE users ADD CONSTRAINT users_role_check
-            CHECK (role IN ('admin', 'pelanggan'));
-    END IF;
+    -- role 'demo' = akun pelanggan demo (akses penuh tanpa pesanan, tidak masuk laporan penjualan)
+    ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+    ALTER TABLE users ADD CONSTRAINT users_role_check
+        CHECK (role IN ('admin', 'pelanggan', 'demo'));
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'users_kode_pelanggan_unique') THEN
         ALTER TABLE users ADD CONSTRAINT users_kode_pelanggan_unique UNIQUE (kode_pelanggan);
     END IF;
@@ -176,13 +168,9 @@ CREATE TABLE IF NOT EXISTS sesi_perhitungan (
     dibuat_oleh INT
         REFERENCES users(id) ON DELETE SET NULL,
 
-    -- Default berdasarkan median jumlah ulasan data penelitian.
-    -- Nilainya tetap dapat diubah pada setiap sesi.
     ambang_ulasan INT NOT NULL DEFAULT 76
         CHECK (ambang_ulasan > 0),
 
-    -- Rata-rata rating yang digunakan dalam Weighted Rating.
-    -- Disimpan agar parameter perhitungan dapat ditelusuri.
     rata_rata_rating NUMERIC(4,3)
         CHECK (rata_rata_rating BETWEEN 1 AND 5),
 

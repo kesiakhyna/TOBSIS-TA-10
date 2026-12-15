@@ -90,9 +90,16 @@ class User extends Authenticatable
         return $this->pesanan()->where('status', 'lunas')->exists();
     }
 
+    public function isDemo(): bool
+    {
+        return $this->role === 'demo';
+    }
+
     public function punyaAkses(): bool
     {
-        return $this->isAdmin() || $this->langgananAktif() !== null;
+        // Akun demo boleh memakai semua fitur pelanggan tanpa pesanan,
+        // sehingga tidak ikut terhitung di laporan penjualan.
+        return $this->isAdmin() || $this->isDemo() || $this->langgananAktif() !== null;
     }
 
     /**
